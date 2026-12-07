@@ -1,39 +1,49 @@
-import { envText } from '../../config/env.js';
-import { newId } from '../../shared/db/db-utils.js';
-import { contactRepository } from './contact.repository.js';
+import { contactInbox } from '../../config/contact.js';
+import { newId, nowTimestamp } from '../../shared/db/db-utils.js';
+import { HttpError } from '../../shared/errors/http-errors.js';
+import { contactRepository, type ContactMessageDocument } from './contact.repository.js';
 import type { ContactRequest, ContactResponse } from './contact.schemas.js';
 
-/**
- * Aviso externo pendiente de integrar con un transporte de correo. El paquete fijo no
- * incluye un cliente de correo; no se comunica al visitante que se haya enviado.
- */
-const notifyAttentionTeam = (request: ContactRequest): void => {
-  const inbox = envText('CONTACT_INBOX', '');
-  if (!inbox) {
-    console.warn('Mensaje de contacto guardado; CONTACT_INBOX no está configurada.');
-    return;
-  }
-  console.warn(`Mensaje de contacto guardado; aviso por correo pendiente de integración para ${inbox}. Asunto: [Contacto] ${request.reason} · ${request.name}`);
+const confirmation: ContactResponse = { message: 'Hemos recibido tu mensaje.' };
+
+/** La integración con el proveedor de correo es externa y permanece simulada. */
+const notifyContactTeam = async (document: ContactMessageDocument): Promise<void> => {
+  if (!contactInbox) throw new Error('CONTACT_INBOX no está configurada.');
+  const subject = `[Contacto] ${document.reason} · ${document.name}`;
+  // Sustituir por el proveedor de correo cuando esté disponible; no registrar el mensaje ni los datos personales.
+  console.info('Envío de correo simulado:', { inbox: contactInbox, subject });
 };
 
 export const contactService = {
   async create(request: ContactRequest, ip: string): Promise<ContactResponse> {
-    await contactRepository.insertWithinHourlyLimit(newId(), {
+    const now = nowTimestamp();
+    const document: ContactMessageDocument = {
       name: request.name,
       email: request.email,
       phone: request.phone || null,
       reason: request.reason,
       message: request.message,
       privacyAccepted: true,
+      privacyAcceptedAt: now,
       ip,
       status: 'NUEVO',
-    });
+      createdAt: now,
+    };
+
+    const saved = await contactRepository.insertIfWithinRateLimit(newId(), document, Date.now() - 60 * 60 * 1000);
+    if (!saved) {
+      throw Reflect.construct(HttpError, [429, 'CONTACT_RATE_LIMIT', 'Puedes enviar hasta tres mensajes por hora. Inténtalo más tarde.']);
+    }
 
     try {
-      notifyAttentionTeam(request);
+      await notifyContactTeam(document);
     } catch (error: unknown) {
-      console.error('No se pudo preparar el aviso del mensaje de contacto.', error);
+      console.error('No se pudo avisar al equipo de atención sobre un mensaje guardado.', error);
     }
-    return { accepted: true };
+    return confirmation;
+  },
+
+  discardHoneypot(): ContactResponse {
+    return confirmation;
   },
 };
