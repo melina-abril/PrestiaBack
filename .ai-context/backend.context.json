@@ -1,8 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "layer": "backend",
   "kind": "features",
-  "generatedAt": "2026-11-27T14:02:26.396Z",
+  "generatedAt": "2026-12-07T16:51:20.042Z",
   "system": {
     "uid": "Ki3EmRCSLkGwM3Tnlji0",
     "name": "Credara · Comparador de préstamos online"
@@ -23,7 +23,7 @@
       "name": "CONTACT_INBOX",
       "example": "",
       "files": [
-        "src/modules/contact/contact.service.ts"
+        "src/config/contact.ts"
       ]
     },
     {
@@ -78,23 +78,59 @@
     {
       "moduleName": "contact",
       "title": "Mensajes de contacto",
-      "featureKeys": [
-        "e2a6e7df-16ad-4208-8912-5ed74acaa685"
+      "folder": "src",
+      "files": [
+        {
+          "path": "src/modules/contact/contact.schemas.ts",
+          "role": "contract"
+        },
+        {
+          "path": "src/modules/contact/contact.router.ts",
+          "role": "routes"
+        },
+        {
+          "path": "src/modules/contact/contact.service.ts",
+          "role": "service"
+        },
+        {
+          "path": "src/modules/contact/contact.repository.ts",
+          "role": "persistence"
+        },
+        {
+          "path": "src/config/contact.ts",
+          "role": "other"
+        }
       ],
       "services": [
         {
           "method": "POST",
           "path": "/api/contacto",
           "name": "createContactMessage",
-          "description": "Recibe y valida un mensaje de contacto; responde 201 al aceptarlo, 400 por campos inválidos y 429 al superar tres envíos por IP en una hora. Si web tiene contenido, responde 201 sin guardarlo."
+          "description": "Recibe un mensaje de contacto, valida sus campos y el límite por IP, lo guarda y responde 201; devuelve 400 si hay campos inválidos y 429 si se supera el límite. Un campo web con contenido recibe 201 sin guardar el mensaje."
         }
       ]
     },
     {
       "moduleName": "blog",
       "title": "Blog de finanzas personales",
-      "featureKeys": [
-        "3f98e247-aa9c-4c28-a1c0-7297215ad3c6"
+      "folder": "src/modules/blog",
+      "files": [
+        {
+          "path": "src/modules/blog/blog.schemas.ts",
+          "role": "contract"
+        },
+        {
+          "path": "src/modules/blog/blog.router.ts",
+          "role": "routes"
+        },
+        {
+          "path": "src/modules/blog/blog.service.ts",
+          "role": "service"
+        },
+        {
+          "path": "src/modules/blog/blog.repository.ts",
+          "role": "persistence"
+        }
       ],
       "services": [
         {
@@ -114,9 +150,24 @@
     {
       "moduleName": "lenders",
       "title": "Comparador de entidades y ofertas destacadas",
-      "featureKeys": [
-        "a13a918c-de55-4974-8692-27eef72380bd",
-        "67edb12e-1b4f-4e83-865a-0d8b712487c1"
+      "folder": "src/modules/lenders",
+      "files": [
+        {
+          "path": "src/modules/lenders/lenders.schemas.ts",
+          "role": "contract"
+        },
+        {
+          "path": "src/modules/lenders/lenders.router.ts",
+          "role": "routes"
+        },
+        {
+          "path": "src/modules/lenders/lenders.service.ts",
+          "role": "service"
+        },
+        {
+          "path": "src/modules/lenders/lenders.repository.ts",
+          "role": "persistence"
+        }
       ],
       "services": [
         {
@@ -130,8 +181,24 @@
     {
       "moduleName": "loan-applications",
       "title": "Solicitud y presentación de ofertas",
-      "featureKeys": [
-        "822a6f75-6c23-4e09-83ab-ad757c8118a9"
+      "folder": "src/modules/loan-applications",
+      "files": [
+        {
+          "path": "src/modules/loan-applications/loan-applications.schemas.ts",
+          "role": "contract"
+        },
+        {
+          "path": "src/modules/loan-applications/loan-applications.router.ts",
+          "role": "routes"
+        },
+        {
+          "path": "src/modules/loan-applications/loan-applications.service.ts",
+          "role": "service"
+        },
+        {
+          "path": "src/modules/loan-applications/loan-applications.repository.ts",
+          "role": "persistence"
+        }
       ],
       "services": [
         {
@@ -157,8 +224,24 @@
     {
       "moduleName": "loan-types",
       "title": "Tipos de préstamo",
-      "featureKeys": [
-        "98ad01a1-aa1d-4d92-8771-cacee72cd586"
+      "folder": "src/modules/loan-types",
+      "files": [
+        {
+          "path": "src/modules/loan-types/loan-types.schemas.ts",
+          "role": "contract"
+        },
+        {
+          "path": "src/modules/loan-types/loan-types.router.ts",
+          "role": "routes"
+        },
+        {
+          "path": "src/modules/loan-types/loan-types.service.ts",
+          "role": "service"
+        },
+        {
+          "path": "src/modules/loan-types/loan-types.repository.ts",
+          "role": "persistence"
+        }
       ],
       "services": [
         {
@@ -185,7 +268,7 @@
         "method": "POST",
         "path": "/api/contacto",
         "name": "createContactMessage",
-        "description": "Recibe y valida un mensaje de contacto; responde 201 al aceptarlo, 400 por campos inválidos y 429 al superar tres envíos por IP en una hora. Si web tiene contenido, responde 201 sin guardarlo."
+        "description": "Recibe un mensaje de contacto, valida sus campos y el límite por IP, lo guarda y responde 201; devuelve 400 si hay campos inválidos y 429 si se supera el límite. Un campo web con contenido recibe 201 sin guardar el mensaje."
       },
       {
         "moduleName": "blog",
@@ -267,7 +350,8 @@
   "relations": [
     "Frontend: llama al backend en el puerto 8080 con el prefijo /api; consume SOLO los 10 endpoints de backend.endpoints con el mismo method y path.",
     "Frontend: el backend habilita CORS con las variables FIREBASE_PROJECT_ID, FIRESTORE_EMULATOR_HOST, FRONT_URL, PORT; el origen del front tiene que estar ahí.",
-    "Base de datos: el backend se conecta con las variables FIREBASE_PROJECT_ID, FIRESTORE_EMULATOR_HOST (mismos nombres en el .env.example de la base)."
+    "Base de datos: el backend se conecta con las variables FIREBASE_PROJECT_ID, FIRESTORE_EMULATOR_HOST (mismos nombres en el .env.example de la base).",
+    "Módulos: cada uno de modules[] dice en qué carpeta está (folder) y sus archivos con su rol; los de role \"contract\" son la forma exacta de cada request y response y los de role \"routes\" sus rutas."
   ],
   "readme": "# Credara · API\n\nAPI pública de Credara, desarrollada con Node.js 24, Express 5 y TypeScript. Esta estructura inicial no incluye módulos de negocio. El endpoint disponible es `GET /api/health`.\n\n## Desarrollo\n\nRequiere Node.js 24 o superior y la base Firestore de este repositorio. Sigue las instrucciones del `README.md` de la base para iniciar el emulador en `127.0.0.1:8085`. La API utiliza el proyecto `demo-app` en desarrollo.\n\n```sh\nnpm install\nnpm run dev\n```\n\nPara compilar y ejecutar:\n\n```sh\nnpm run build\nnpm start\n```\n\nLa API escucha en el puerto 8080 por defecto. Consulta `.env.example` para las variables admitidas por la configuración fija. Para conectarla al emulador, configura `FIREBASE_PROJECT_ID=demo-app`, `GCLOUD_PROJECT=demo-app` y `FIRESTORE_EMULATOR_HOST=127.0.0.1:8085`. Para usar Firestore fuera del emulador, configura las credenciales de servicio fuera del repositorio y el identificador del proyecto correspondiente.\n\nLos módulos y sus endpoints se incorporarán en generaciones posteriores. No se requiere inicio de sesión.\n"
 }
